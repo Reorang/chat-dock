@@ -1,0 +1,48 @@
+plugins {
+	id 'java'
+}
+
+repositories {
+	mavenLocal()
+	maven {
+		url = 'https://repo.runelite.net'
+	}
+	mavenCentral()
+}
+
+def runeLiteVersion = 'latest.release'
+
+dependencies {
+	compileOnly group: 'net.runelite', name: 'client', version: runeLiteVersion
+
+	compileOnly 'org.projectlombok:lombok:1.18.42'
+	annotationProcessor 'org.projectlombok:lombok:1.18.42'
+
+	testImplementation 'junit:junit:4.12'
+	testImplementation group: 'net.runelite', name: 'client', version: runeLiteVersion
+	testImplementation group: 'net.runelite', name: 'jshell', version: runeLiteVersion
+}
+
+group = 'com.chatdock'
+version = '1.0-SNAPSHOT'
+
+tasks.withType(JavaCompile).configureEach {
+	options.encoding = 'UTF-8'
+	options.release.set(11)
+}
+
+// The test folder only holds the dev launcher, not unit tests. Newer Gradle
+// fails a build when it finds no tests, so turn that check off where it exists.
+tasks.named('test') {
+	if (it.hasProperty('failOnNoDiscoveredTests')) {
+		it.failOnNoDiscoveredTests = false
+	}
+}
+
+// Launches RuneLite with this plugin loaded: gradlew run
+task run(type: JavaExec) {
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = 'com.chatdock.ChatDockPluginTest'
+	jvmArgs '-ea'
+	args '--developer-mode'
+}
